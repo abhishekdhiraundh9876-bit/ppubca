@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced CS Web Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617; /* Deep cyber dark */
+            color: #f8fafc;
+            overflow: hidden; /* Hide main body scroll */
+        }
+
+        /* Web Scroll Snapping Container */
+        .snap-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Hide scrollbar for cleaner web look */
+        .snap-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .snap-container::-webkit-scrollbar-track {
+            background: #020617; 
+        }
+        .snap-container::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 10px;
+        }
+        .snap-container::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+
+        /* Individual Web Slide Section */
+        .web-section {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        /* Abstract Background Glows */
+        .web-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60vw;
+            height: 60vh;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, rgba(168, 85, 247, 0.03) 50%, transparent 70%);
+            filter: blur(60px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Premium Content Card */
+        .content-card {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+            z-index: 1;
+            /* Entrance animation logic */
+            transform: translateY(30px);
+            opacity: 0;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease-out;
+        }
+
+        /* Active card animation trigger */
+        .web-section.is-visible .content-card {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Typography */
+        .q-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .slide-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .title-icon {
+            color: #a855f7;
+            font-size: 2rem;
+            -webkit-text-fill-color: initial; /* Override gradient for icon */
+        }
+
+        .explanation {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #cbd5e1;
+            margin-bottom: 2.5rem;
+            text-align: justify;
+        }
+
+        .explanation strong {
+            color: #f8fafc;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        /* Beautiful Example Box */
+        .example-box {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0%, rgba(56, 189, 248, 0.02) 100%);
+            border-left: 4px solid #38bdf8;
+            padding: 1.5rem 2rem;
+            border-radius: 0 16px 16px 0;
+            position: relative;
+        }
+
+        .example-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .example-text {
+            font-size: 1.1rem;
+            color: #e0f2fe;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Intro / Outro Layout */
+        .hero-card {
+            text-align: center;
+            padding: 5rem 3rem;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #a855f7, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.4rem;
+            color: #94a3b8;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+            line-height: 1.6;
+        }
+
+        .scroll-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(10px); }
+            60% { transform: translateY(5px); }
+        }
+
+        /* Progress Bar */
+        .top-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(to right, #38bdf8, #a855f7);
+            width: 0%;
+            z-index: 100;
+            transition: width 0.3s ease;
+        }
+
+        /* Floating Nav Buttons (Right Side) */
+        .floating-nav {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 50;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: scale(1.1);
+        }
+
+        /* Hamesha Pop Karne Wale Floating Social Buttons (Left Side) */
+        .floating-social {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 50;
+        }
+
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            transform: scale(1.1) translateY(-3px);
+        }
+
+        .social-btn.whatsapp {
+            background: #25D366;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .social-btn.linkedin {
+            background: #0A66C2;
+            box-shadow: 0 10px 20px rgba(10, 102, 194, 0.3);
+        }
+
+        /* ================= QUIZ UI STYLES ================= */
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .quiz-question-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 20px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quiz-option {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+        }
+
+        .quiz-option:hover:not(.disabled) {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            color: #4ade80;
+        }
+
+        .quiz-option.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        .quiz-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .quiz-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+
+        .quiz-feedback.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: block;
+        }
+
+        .quiz-feedback.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+
+        .quiz-next-btn {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            align-self: center;
+            display: none;
+            box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .quiz-next-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .score-board {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fde047;
+            margin-top: 20px;
+        }
+
+        /* ================= NEW NAVIGATION UI ================= */
+        .quiz-nav-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .quiz-nav-btn {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+            transition: transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quiz-nav-btn.secondary {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: none;
+            color: #e2e8f0;
+        }
+
+        .quiz-nav-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .content-card { padding: 2rem; }
+            .slide-title { font-size: 1.8rem; }
+            .explanation { font-size: 1rem; }
+            .example-text { font-size: 0.95rem; }
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .floating-nav { right: 15px; bottom: 15px; }
+            .floating-social { left: 15px; bottom: 15px; } /* Mobile adjust for social buttons */
+            .quiz-question-text { font-size: 1.3rem; }
+            .quiz-option { font-size: 1rem; padding: 12px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Progress Bar -->
+    <div class="top-progress" id="progressBar"></div>
+
+    <!-- Main Scrolling Container -->
+    <div class="snap-container" id="container">
+        <!-- Sections will be injected here via JS -->
+    </div>
+
+    <!-- Floating Navigation Buttons (Right Side) -->
+    <div class="floating-nav">
+        <button class="nav-btn" onclick="scrollBySection(-1)" title="Scroll Up">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+        <button class="nav-btn" onclick="scrollBySection(1)" title="Scroll Down">
+            <i class="fa-solid fa-arrow-down"></i>
+        </button>
+    </div>
+
+    <!-- Floating Social Share Buttons (Left Side - Hamesha Pop Karenge) -->
+    <div class="floating-social">
+        <a href="#" id="globalShareWhatsApp" target="_blank" class="social-btn whatsapp" title="Share on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/abhishek-kumar-824522312" id="globalShareLinkedIn" target="_blank" class="social-btn linkedin" title="Visit LinkedIn Profile">
+            <i class="fa-brands fa-linkedin"></i>
+        </a>
+    </div>
+
+    <script>
+        // Setup initial generic share links for WhatsApp
+        const defaultShareText = "Check out this amazing Advanced Computer Science Masterclass!";
+        const currentUrl = window.location.href;
+        document.getElementById('globalShareWhatsApp').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(defaultShareText + ' ' + currentUrl)}`;
+        
+        // LinkedIn link is strictly set to the provided profile URL in HTML
+
+        // Data Source: 30 Masterclass Questions with Deep Explanations and Examples in English
+        const slidesData = [
+            {
+                type: 'intro',
+                title: "Computer Science<br>Masterclass",
+                subtitle: "Scroll down to explore core computing concepts, hardware architecture, and programming logic explained in simple, real-world language."
+            },
+            // PAPER 1
+            {
+                type: 'qa', icon: 'fa-microchip', title: "Characteristics & Block Diagram of a Computer",
+                answer: "To understand a computer, you must know its 3 main parts. First is the <strong>Input Unit</strong>, through which we provide data (like a keyboard). Second is the <strong>CPU (Central Processing Unit)</strong>, the brain of the computer. Inside the CPU, the ALU solves math problems and the Control Unit manages all parts. Third is the <strong>Output Unit</strong> (like a monitor), which shows the final result. The biggest strength of a computer is its incredible speed and 100% accuracy.",
+                example: "Just like in a restaurant, the Waiter (Input) takes your order, the Chef (CPU) prepares the food, and then the Waiter (Output) serves the meal to you."
+            },
+            {
+                type: 'qa', icon: 'fa-layer-group', title: "Generations of Computers",
+                answer: "Computers have evolved through 5 stages or generations. The <strong>1st Gen</strong> were room-sized and used Vacuum Tubes that generated a lot of heat. The <strong>2nd Gen</strong> used Transistors, making them smaller. The <strong>3rd Gen</strong> introduced ICs (Integrated Circuits). The <strong>4th Gen</strong> invented Microprocessors, which gave birth to modern laptops. The current <strong>5th Gen</strong> is entirely focused on Artificial Intelligence (AI) and Machine Learning.",
+                example: "A 1st generation computer took up an entire hall just to do basic math, whereas today's 5th generation smartphone fits in your pocket and can type emails just by listening to your voice."
+            },
+            {
+                type: 'qa', icon: 'fa-print', title: "Impact vs Non-Impact Printers",
+                answer: "Printers are divided into 2 types based on how they put ink on paper. <strong>Impact Printers</strong> work exactly like typewriters; they physically strike a ribbon against the paper with force. They are very noisy and slow. <strong>Non-Impact Printers</strong> never touch the paper. They use lasers or microscopic ink sprays. They are completely silent and produce HD photo quality prints.",
+                example: "The loud, chattering printer that prints long tickets at a railway station is an Impact printer. The silent printer in an office that prints colorful photos is a Non-Impact printer."
+            },
+            {
+                type: 'qa', icon: 'fa-file-invoice', title: "Dot Matrix, Laser, and Daisy Wheel",
+                answer: "<strong>Dot Matrix</strong> is an impact printer where tiny pins create text using dots (best for billing). <strong>Daisy Wheel</strong> was an old printer that used a spinning plastic wheel to type, but it couldn't print photos. <strong>Laser Printer</strong> is the most advanced non-impact printer that uses a laser beam and dry powder (toner) melted onto paper by heat, giving super-fast and sharp text.",
+                example: "The dotted receipt you get from a grocery store is printed by a Dot Matrix printer. A professional resume printed in an office is done by a Laser printer."
+            },
+            {
+                type: 'qa', icon: 'fa-hard-drive', title: "External Storage (Magnetic Disk & Tape)",
+                answer: "Data in RAM is lost when the computer shuts down, so we need permanent storage. <strong>Magnetic Disks</strong> (like HDDs) have spinning platters where a mechanical head instantly reaches any file (Direct Access). On the other hand, <strong>Magnetic Tapes</strong> are like old music cassettes. Data is saved sequentially (line-by-line), making it very slow to find a specific file, but they are cheap and best for massive data backups.",
+                example: "Your laptop's Hard Disk (Magnetic Disk) plays a song instantly. However, Google's years-old massive data backups are stored on cheap Magnetic Tapes in large data centers."
+            },
+            {
+                type: 'qa', icon: 'fa-binary', title: "Number Systems and Conversions",
+                answer: "Humans use the <strong>Decimal System</strong> with digits from 0-9. But computers only have electronic switches that are either On (1) or Off (0). Therefore, computers only understand the <strong>Binary System</strong>. To make the computer understand human numbers, we continuously divide the number by 2 and write the remainders in reverse order. This translation is the most crucial step for data processing.",
+                example: "For humans, '13' is a number, but a computer translates it by dividing it by 2 and understands it as '1101' in binary language."
+            },
+            {
+                type: 'qa', icon: 'fa-calculator', title: "Binary Addition & 2's Complement",
+                answer: "Computers know how to add (like 1+0=1), but to save space and cost inside the CPU, dedicated subtraction circuits are not built. The computer uses a clever trick called <strong>2's Complement</strong>. To subtract a number, the computer first flips all its 0s to 1s and 1s to 0s, then adds 1 to it. This turns the number into a negative value, and the computer simply adds it to the first number to get the subtraction result.",
+                example: "If you want to calculate 10 - 4. The computer finds the 2's complement of 4 (turning it into -4) and simply does 10 + (-4) to get the answer 6."
+            },
+            {
+                type: 'qa', icon: 'fa-font', title: "ASCII vs EBCDIC Coding Systems",
+                answer: "Since the CPU only knows 0 and 1, it needs a decoder ring to display letters (A, B, C) on the screen. <strong>ASCII</strong> is a universal 7-bit code that assigns a fixed number to every letter. It is used in almost all modern computers and the internet. <strong>EBCDIC</strong> is an 8-bit code created by IBM for its large server mainframes. The coding methods in both are completely different.",
+                example: "In the ASCII system, the computer understands capital 'A' as '65', while in the EBCDIC system, 'A' is saved as a completely different number. Therefore, data cannot be directly mixed between the two."
+            },
+            {
+                type: 'qa', icon: 'fa-code', title: "Machine, Assembly & High-Level Languages",
+                answer: "Computer languages have 3 levels. <strong>Machine Language</strong> consists of raw 0s and 1s. The computer understands it instantly, but humans cannot code in it. To make it easier, <strong>Assembly Language</strong> was introduced, using short words like 'ADD' or 'SUB'. Today, we use <strong>High-Level Languages</strong> (like Python, Java, C) which use pure English words and math symbols, making it easy for any human to read and write.",
+                example: "To print something, Machine language requires '10101110', Assembly uses 'MOV AX', but in High-Level, you simply write 'print()' in easy English."
+            },
+            {
+                type: 'qa', icon: 'fa-language', title: "Compiler, Interpreter & Assembler",
+                answer: "Computers do not understand High-Level English languages, so they need Translators. A <strong>Compiler</strong> reads your entire code at once, lists all the errors together, and creates a fast-running .exe file. An <strong>Interpreter</strong> reads and runs the code line-by-line. It catches errors quickly but is a bit slower. An <strong>Assembler</strong> specifically translates only Assembly language into machine code.",
+                example: "A Compiler is like a book that has already been fully translated and printed. An Interpreter is like a live human translator who listens to you line-by-line and translates instantly."
+            },
+            {
+                type: 'qa', icon: 'fa-network-wired', title: "Centralized, Decentralized & Distributed",
+                answer: "This defines where a company's main processing power is kept. In <strong>Centralized</strong> processing, one massive main computer manages everything (secure, but if it crashes, everything stops). In <strong>Decentralized</strong>, every branch has its own small computer (prevents total crashes but duplicates data). <strong>Distributed Processing</strong> is the best modern approach, where many computers connect via the internet and work together like one giant supercomputer.",
+                example: "Google or Netflix do not have just one main computer. They have thousands of servers worldwide that work together (Distributed) to provide data without crashing."
+            },
+            {
+                type: 'qa', icon: 'fa-clock', title: "Batch, Real-Time & Time-Sharing Processing",
+                answer: "The OS processes data based on urgency. In <strong>Batch Processing</strong>, non-urgent data is collected all day and processed together at night. <strong>Real-Time Processing</strong> requires instant reactions in milliseconds; otherwise, major disasters can occur. In <strong>Time-Sharing</strong>, a single CPU distributes tiny fractions of time among many users or apps so quickly that everyone feels the computer is working exclusively for them.",
+                example: "Sending everyone's salary at the end of the month is Batch processing. An airplane's radar tracking a plane in the sky is Real-Time processing."
+            },
+            {
+                type: 'qa', icon: 'fa-project-diagram', title: "Algorithm and Flowchart Logic",
+                answer: "Large software isn't coded directly. First, an <strong>Algorithm</strong> is written, which is a step-by-step written plan to solve a problem. Once verified, this plan is drawn using shapes and arrows, known as a <strong>Flowchart</strong>. Ovals show start/stop, Rectangles show math, and Diamond shapes show decisions (Yes/No). This guides the programmer on the correct logical path.",
+                example: "Writing the steps to make tea on paper is an Algorithm. Drawing those steps inside boxes and connecting them with arrows like a map is a Flowchart."
+            },
+            {
+                type: 'qa', icon: 'fa-terminal', title: "DOS Operating System & Commands",
+                answer: "Long before Windows, computers ran on <strong>DOS (Disk Operating System)</strong>, which had no mouse and required typing commands on a black screen. It had 2 parts: <strong>Internal Commands</strong> (like DIR) were small and always loaded in RAM when the PC turned on. <strong>External Commands</strong> (like FORMAT) were large utility software stored on the hard disk and loaded only when needed.",
+                example: "Just like you always remember your name in your brain (Internal), but you need to open a book or calculator for a long, complex calculation (External)."
+            },
+            {
+                type: 'qa', icon: 'fa-html5', title: "HTML Document Structure & Elements",
+                answer: "<strong>HTML</strong> is the basic skeleton of every website on the internet. A standard webpage is divided into 2 main parts: <code>&lt;head&gt;</code> (containing the title and invisible settings read by the browser) and <code>&lt;body&gt;</code> (containing everything the user sees on the screen). Inside, we use the <code>&lt;a&gt;</code> tag to create clickable links and the <code>&lt;table&gt;</code> tag to organize data into rows and columns.",
+                example: "Just like a car's engine and wiring are hidden under the hood (Head), while the steering wheel, seats, and paint are visible outside (Body)."
+            },
+            // PAPER 2
+            {
+                type: 'qa', icon: 'fa-file-code', title: "Structure of a C Program",
+                answer: "Writing a program in the C language follows strict rules so the compiler can read it. At the top, we attach 'Libraries' (like <code>#include &lt;stdio.h&gt;</code>) so the program understands basic commands. Next, we must always create a <strong>main() function</strong>. The computer always starts executing from this main(). Inside it, we declare variables and write our math logic. Every instruction line must end with a mandatory semicolon (;).",
+                example: "Just like a formal letter has a strict format: Date/Address at the top (Include), starting with Dear Sir in the middle (Main function), and ending with Yours Faithfully."
+            },
+            {
+                type: 'qa', icon: 'fa-cubes', title: "Data Types and Operators in C Language",
+                answer: "C requires you to specify what kind of data will go into a box (variable) so it can save RAM. We use <code>int</code> for whole numbers, <code>float</code> for decimal numbers, and <code>char</code> for letters. To perform math on this data, <strong>Operators</strong> are used. We use (+, -) for math, Relational operators (>, <) to check size, and Logical operators (&&, ||) to join two conditions.",
+                example: "Your age '25' is an <code>int</code>. Your percentage '85.5' is a <code>float</code>. And 'M' for 'Male' is a <code>char</code> data type."
+            },
+            {
+                type: 'qa', icon: 'fa-code-branch', title: "Control Structures in C (if-else, switch, loops)",
+                answer: "Without Control Structures, a computer would just read straight from top to bottom. To make a <strong>Decision</strong>, we use <code>if-else</code> (If a condition is true, do this; else, do that). When there are many options, <code>switch</code> is used. If you need to run the same line of code 100 times, we use <strong>Loops</strong> (for, while) so you don't have to write the same code repeatedly.",
+                example: "ATM logic: If the password is correct, dispense cash; Else, block the card. This is a real-world example of a control structure."
+            },
+            {
+                type: 'qa', icon: 'fa-keyboard', title: "Formatted & Unformatted I/O Functions",
+                answer: "Communication between the computer and the human is called Input/Output (I/O). In C, there are 2 ways. <strong>Formatted I/O</strong> includes <code>printf()</code> and <code>scanf()</code>, where you use %d or %f to design and align the text exactly as you want. On the other hand, <strong>Unformatted I/O</strong> functions (like <code>getchar</code>, <code>puts</code>) don't care about design; they just send raw text to the screen at super-fast speeds.",
+                example: "To print 'Your age is 25' nicely formatted, use Formatted (printf). But to quickly detect just one keyboard button press, use Unformatted (getchar)."
+            },
+            {
+                type: 'qa', icon: 'fa-list-ol', title: "Single and Multidimensional Arrays",
+                answer: "When you need to save marks for 50 students, instead of creating 50 different variables, it's better to create one <strong>Array</strong>. An Array is like a long continuous train in RAM where you can keep similar data. We access items using an index number (which always starts at 0). In C, you can also create 2D Arrays that have both Rows and Columns, just like a matrix.",
+                example: "A simple grocery list is a 1D Array. But a Microsoft Excel sheet with both rows and columns is a 2D Array."
+            },
+            {
+                type: 'qa', icon: 'fa-puzzle-piece', title: "Functions and Recursion in C",
+                answer: "Reading a thousand-line program is very difficult. Therefore, programmers break it into smaller blocks called <strong>Functions</strong> (like one function for math, one for printing). <strong>Recursion</strong> is a very advanced concept where a function calls itself from within! It is amazing for solving complex math, but it must have a stopping condition (Base Case), otherwise, it will crash the system.",
+                example: "Placing a mirror in front of another mirror makes the reflection repeat itself endlessly. This is exactly how Recursion works."
+            },
+            {
+                type: 'qa', icon: 'fa-object-group', title: "Structures and Unions in C Language",
+                answer: "An Array can only hold one type of data. But if you want to pack a student's roll number (int) and name (char array) together, you use a <strong>Structure (struct)</strong>. It reserves separate space for all the data. A <strong>Union</strong> is similar, but to save memory, it overlaps all data types in the same space. Therefore, a Union can only store one piece of data at a time.",
+                example: "A Structure is like a large backpack where a laptop, a bottle, and a book all have their own place. A Union is a tiny pouch that can hold EITHER a laptop OR a bottle, but not both at once."
+            },
+            {
+                type: 'qa', icon: 'fa-location-crosshairs', title: "Pointers and their Applications in C",
+                answer: "<strong>Pointers</strong> are the most powerful and dangerous feature of the C language. A normal variable saves data (like 5), but a Pointer saves the <strong>Memory Address</strong> (its physical location in RAM) of that data. By using '&', we get the address, and by using '*', we change the data inside that address. This allows direct jumps in memory, but one mistake can crash the whole program.",
+                example: "A variable is a house where a person lives. A pointer is the 'Address' of that house. If the address is wrong, you will crash straight into a wall."
+            },
+            {
+                type: 'qa', icon: 'fa-memory', title: "Dynamic Memory Allocation Functions",
+                answer: "When creating an array in C, its size becomes fixed. If you suddenly need extra space while the program is running, <strong>Dynamic Memory Allocation</strong> is used. We use <code>malloc()</code> or <code>calloc()</code> functions to ask the OS for extra 'Heap' memory. If space is short, we can expand it using <code>realloc()</code>. But C doesn't clean up automatically, so you must write <code>free()</code> after using the memory, or a 'memory leak' will happen.",
+                example: "A static array is a fixed plastic box that cannot grow. Dynamic allocation is like a rubber band; you can stretch it to make it bigger when needed."
+            },
+            {
+                type: 'qa', icon: 'fa-file-signature', title: "File Handling in C Language",
+                answer: "All data in RAM is deleted as soon as the program closes. To save data permanently on the hard disk, we use <strong>File Handling</strong>. By creating a <code>FILE</code> pointer, we open a file using <code>fopen()</code>. Then we put data into it using <code>fprintf()</code>. The most important step at the end is to write <code>fclose()</code>, which secures the file and saves it permanently.",
+                example: "Just as you type text in MS Word (writing) and press the 'Save' button at the end (fclose), File Handling in C works exactly the same way."
+            },
+            {
+                type: 'qa', icon: 'fa-server', title: "Components and Functions of an Operating System",
+                answer: "An <strong>Operating System (OS)</strong> like Windows or Android is the biggest boss of the computer that acts as a bridge between the hardware and your apps. Its core engine is the <strong>Kernel</strong>, which directly controls the RAM and CPU. The OS's main jobs are: distributing the processor fairly (Process Management), saving RAM (Memory Management), maintaining files on the hard drive, and handling devices like keyboards using Drivers.",
+                example: "In a restaurant, the Manager who coordinates between the Chef (CPU) and the Customer (User) and manages everything is the Operating System."
+            },
+            {
+                type: 'qa', icon: 'fa-microchip', title: "Process Management & CPU Scheduling",
+                answer: "When you listen to music and run MS Word at the same time, how does a single CPU do both? This is called <strong>Process Management</strong>. The OS uses an algorithm named 'Round Robin'. It plays music for a fraction of a second (microsecond), pauses it, and gives time to MS Word. This switching is so super-fast that the human brain can't catch it, and it feels like both are running together.",
+                example: "Just like a chess master playing games with 10 people at once, moving to each table to make one move at a time. This is exactly how CPU scheduling works."
+            },
+            {
+                type: 'qa', icon: 'fa-sd-card', title: "Memory Management (Paging, Virtual Memory)",
+                answer: "RAM is expensive and limited. If you open many apps and the RAM gets full, the OS uses <strong>Virtual Memory</strong> to prevent a system crash. It treats a part of the hard disk as temporary RAM. The data of the app you are not currently using is taken out of RAM and put on the hard disk (this is called <strong>Paging / Swapping</strong>), which frees up fast RAM for your active app.",
+                example: "It's like having only the books you are currently reading on your study table (RAM), and keeping the rest on the shelf (Hard Disk) so the table doesn't get cluttered."
+            },
+            {
+                type: 'qa', icon: 'fa-bars-progress', title: "System Development Life Cycle (SDLC)",
+                answer: "Building software (like a Banking App) is very risky. Therefore, companies follow a strict plan called <strong>SDLC</strong>. First, Requirements are checked. Then, architecture and Design are created. After that, coders do the actual Implementation (coding). Before release, the Testing team fixes every security bug. Finally, Deployment (launch) happens, followed by lifelong Maintenance.",
+                example: "Before building a house, the architect draws a map, engineers lay the bricks, and then it is inspected. In software, this exact process is called SDLC."
+            },
+            {
+                type: 'qa', icon: 'fa-sitemap', title: "Data Flow Diagram (DFD) & Entity Relationship (ER)",
+                answer: "Before coding starts for a large software, a map must be drawn. A <strong>Data Flow Diagram (DFD)</strong> shows where data is coming from and going within a company (using circles for processes and arrows for flow). An <strong>Entity-Relationship (ER) Diagram</strong> is a map of the Database. It shows how a 'Customer' (box) interacts with a 'Product' (box) by 'Purchasing' (diamond shape) it, defining the connection between them.",
+                example: "A DFD shows where water (data) flows in pipelines. An ER diagram shows how the pipes and tanks are connected to each other structurally."
+            },
+            {
+                type: 'quiz_intro',
+                title: "Start Mega Quiz",
+                subtitle: "You have covered all 30 topics. Now test your knowledge with this 60-question Mega Quiz!"
+            }
+        ];
+
+        // 60 Objective Questions Data (2 per topic) - Translated to English
+        const quizData = [
+            // T1: Characteristics & Block Diagram
+            { q: "What is called the brain of the computer?", opts: ["Memory", "CPU", "Monitor", "Keyboard"], ans: 1 },
+            { q: "Where do mathematical calculations take place inside the CPU?", opts: ["Control Unit", "Input Unit", "ALU", "Output Unit"], ans: 2 },
+            // T2: Generations
+            { q: "Which technology was used in 1st Generation computers?", opts: ["Transistors", "Microprocessors", "Integrated Circuits", "Vacuum Tubes"], ans: 3 },
+            { q: "Laptops and smartphones became possible during which generation?", opts: ["1st Gen", "2nd Gen", "4th Gen", "3rd Gen"], ans: 2 },
+            // T3: Impact vs Non-Impact
+            { q: "Which of these printers physically strikes the paper?", opts: ["Laser Printer", "Impact Printer", "Inkjet Printer", "Thermal Printer"], ans: 1 },
+            { q: "What is the biggest advantage of Non-Impact printers?", opts: ["Making noise", "Creating carbon copies", "Silent and high-quality printing", "Being slow"], ans: 2 },
+            // T4: Printer Types
+            { q: "Which printer is best for printing bulk bills and receipts?", opts: ["Laser", "Dot Matrix", "Daisy Wheel", "Inkjet"], ans: 1 },
+            { q: "Which printer uses dry powder (toner) and a laser beam?", opts: ["Laser Printer", "Dot Matrix", "Plotter", "Daisy Wheel"], ans: 0 },
+            // T5: External Storage
+            { q: "What type of storage device is a Hard Disk (HDD)?", opts: ["Magnetic Tape", "Optical Disk", "Magnetic Disk", "Flash Drive"], ans: 2 },
+            { q: "Which device provides sequential storage (line-by-line) for massive backups?", opts: ["RAM", "SSD", "Hard Disk", "Magnetic Tape"], ans: 3 },
+            // T6: Number Systems
+            { q: "Which number system does a computer understand internally?", opts: ["Decimal", "Binary", "Octal", "Hexadecimal"], ans: 1 },
+            { q: "Which two digits are used in the binary number system?", opts: ["1 and 2", "0 and 9", "0 and 1", "A and B"], ans: 2 },
+            // T7: Binary Math
+            { q: "Which method does a computer use to perform subtraction?", opts: ["Direct Minus", "1's Complement", "2's Complement", "Division"], ans: 2 },
+            { q: "How do you find the 1's complement of a binary number?", opts: ["Change all 0s to 1s and 1s to 0s", "Add 1 at the end", "Multiply the number by 2", "Divide the number"], ans: 0 },
+            // T8: Coding Systems
+            { q: "What type of code is ASCII?", opts: ["4-bit code", "7-bit code", "8-bit code", "16-bit code"], ans: 1 },
+            { q: "Which 8-bit character code was created by IBM?", opts: ["Unicode", "UTF-8", "ASCII", "EBCDIC"], ans: 3 },
+            // T9: Programming Languages
+            { q: "Which language does the CPU understand directly without translation?", opts: ["C Language", "Machine Language", "Assembly Language", "Java"], ans: 1 },
+            { q: "Which language uses short English words like 'ADD' and 'SUB'?", opts: ["High-Level Language", "Binary Language", "Assembly Language", "Python"], ans: 2 },
+            // T10: Translators
+            { q: "Which translator reads the entire code at once and creates an .exe file?", opts: ["Interpreter", "Assembler", "Compiler", "Debugger"], ans: 2 },
+            { q: "Whose job is it to translate and run the code line-by-line?", opts: ["Compiler", "Interpreter", "OS", "Assembler"], ans: 1 },
+            // T11: Processing Arch
+            { q: "What is it called when one large main computer controls everything?", opts: ["Distributed Processing", "Decentralized Processing", "Centralized Processing", "Cloud Processing"], ans: 2 },
+            { q: "What is the collaboration of thousands of computers via the internet called?", opts: ["Centralized", "Isolated", "Decentralized", "Distributed Processing"], ans: 3 },
+            // T12: Processing Modes
+            { q: "Which processing mode is best for generating salary at the end of the month?", opts: ["Batch Processing", "Real-Time Processing", "Time-Sharing", "Distributed Processing"], ans: 0 },
+            { q: "What is used in an airplane radar where instant reaction is required?", opts: ["Batch Processing", "Time-Sharing", "Real-Time Processing", "Offline Processing"], ans: 2 },
+            // T13: Logic Planning
+            { q: "What is a step-by-step written plan to solve a problem called?", opts: ["Code", "Algorithm", "Flowchart", "Syntax"], ans: 1 },
+            { q: "What does a Diamond shape represent in a Flowchart?", opts: ["Start/Stop", "Processing", "Decision (Yes/No)", "Input/Output"], ans: 2 },
+            // T14: DOS
+            { q: "What is the full form of DOS?", opts: ["Data Operating System", "Disk Operating System", "Device Operating System", "Digital Operating System"], ans: 1 },
+            { q: "What type of DOS commands are DIR and CLS, which always stay in RAM?", opts: ["External Commands", "System Commands", "Internal Commands", "Utility Commands"], ans: 2 },
+            // T15: HTML
+            { q: "Where are the title and invisible settings written in an HTML webpage?", opts: ["Inside <body> tag", "Inside <head> tag", "Inside <footer> tag", "Inside <a> tag"], ans: 1 },
+            { q: "Which tag is used to create a clickable hyperlink on a webpage?", opts: ["<img>", "<table>", "<a>", "<link>"], ans: 2 },
+            // T16: C Structure
+            { q: "From which function does a C program always start executing?", opts: ["start()", "init()", "main()", "run()"], ans: 2 },
+            { q: "What is mandatory to put at the end of every execution line in C?", opts: ["Colon (:)", "Semicolon (;)", "Comma (,)", "Full Stop (.)"], ans: 1 },
+            // T17: Data Types
+            { q: "Which data type is used in C to save decimal (point) numbers?", opts: ["int", "char", "float", "string"], ans: 2 },
+            { q: "What type of operators are && and || ?", opts: ["Arithmetic", "Relational", "Logical", "Bitwise"], ans: 2 },
+            // T18: Control Structures
+            { q: "If password is correct login, else give error - where is this logic built?", opts: ["for loop", "if-else", "while loop", "switch case"], ans: 1 },
+            { q: "Which loop is best when you know exactly that a line of code must run 100 times?", opts: ["while loop", "do-while loop", "for loop", "if loop"], ans: 2 },
+            // T19: I/O Functions
+            { q: "Which function is used to strictly design and format the output?", opts: ["puts()", "printf()", "getchar()", "putchar()"], ans: 1 },
+            { q: "Which of these is an Unformatted I/O function that takes super-fast input?", opts: ["scanf()", "fscanf()", "printf()", "getchar()"], ans: 3 },
+            // T20: Arrays
+            { q: "What is used to save many elements of the same data type together?", opts: ["Structure", "Union", "Array", "Pointer"], ans: 2 },
+            { q: "Where does the array index start in C language?", opts: ["From 1", "From -1", "From 0", "From memory size"], ans: 2 },
+            // T21: Functions & Recursion
+            { q: "What is it called when a function calls itself from within itself?", opts: ["Iteration", "Recursion", "Nesting", "Looping"], ans: 1 },
+            { q: "What is necessary to prevent recursion from becoming an infinite loop?", opts: ["Main function", "Pointer", "Base Case", "Break statement"], ans: 2 },
+            // T22: Structs & Unions
+            { q: "What is used to pack different data types (int, float, char) together in one variable?", opts: ["Array", "Structure (struct)", "Pointer", "Loop"], ans: 1 },
+            { q: "In which structure do all data types share the same memory space (to save memory)?", opts: ["Array", "Structure", "Union", "Function"], ans: 2 },
+            // T23: Pointers
+            { q: "What does a Pointer save in C language?", opts: ["Normal Integer", "Decimal value", "Variable's Data", "Variable's Memory Address"], ans: 3 },
+            { q: "Which operator is used to find the address of a variable?", opts: ["*", "&", "%", "$"], ans: 1 },
+            // T24: Dynamic Memory
+            { q: "What is asking for extra memory from the OS while the program is running called?", opts: ["Static Allocation", "Dynamic Memory Allocation", "Memory Leaking", "Paging"], ans: 1 },
+            { q: "Which function is necessary to give the dynamic memory back to the OS after use?", opts: ["delete()", "remove()", "clear()", "free()"], ans: 3 },
+            // T25: File Handling
+            { q: "What is used in C to save RAM data permanently on the Hard disk?", opts: ["Pointers", "File Handling", "Arrays", "Structures"], ans: 1 },
+            { q: "What is the last and most important step after writing text in a file?", opts: ["fopen()", "fprintf()", "fclose()", "fscanf()"], ans: 2 },
+            // T26: OS Basics
+            { q: "What acts as a bridge between the hardware and the user's applications?", opts: ["Compiler", "Operating System (OS)", "RAM", "Hard Disk"], ans: 1 },
+            { q: "What is the core engine of the OS that directly controls the CPU and memory called?", opts: ["Shell", "Driver", "Kernel", "GUI"], ans: 2 },
+            // T27: Process Management
+            { q: "What is the technique of distributing the CPU among different apps at fast speed called?", opts: ["Memory Management", "File Management", "Process Management", "Device Management"], ans: 2 },
+            { q: "What is the action called when the CPU jumps from one app to another?", opts: ["Context Switching", "Paging", "Booting", "Compiling"], ans: 0 },
+            // T28: Memory Management
+            { q: "When physical RAM is full, what trick does the OS use to prevent a system crash?", opts: ["Cache Memory", "Virtual Memory", "ROM", "Flash Memory"], ans: 1 },
+            { q: "What is the process of moving inactive apps from RAM to the Hard disk called?", opts: ["Swapping / Paging", "Formatting", "Deleting", "Compiling"], ans: 0 },
+            // T29: SDLC
+            { q: "What is the strict plan followed to prevent large software projects from failing called?", opts: ["ERD", "DFD", "SDLC", "GUI"], ans: 2 },
+            { q: "In which phase of SDLC do programmers actually write code?", opts: ["Requirement", "Design", "Implementation", "Testing"], ans: 2 },
+            // T30: DFD & ER
+            { q: "What is the visual map that shows where data is coming from and going within a company called?", opts: ["ER Diagram", "Data Flow Diagram (DFD)", "Flowchart", "Algorithm"], ans: 1 },
+            { q: "What is used to show the connection (relation) between tables while designing a database?", opts: ["DFD", "ER Diagram", "Pie Chart", "Venn Diagram"], ans: 1 }
+        ];
+
+        const container = document.getElementById('container');
+        
+        // 1. Build the Main Presentation Sections
+        slidesData.forEach((data, index) => {
+            const section = document.createElement('section');
+            section.className = 'web-section';
+            section.id = `section-${index}`;
+            
+            if (data.type === 'intro' || data.type === 'quiz_intro') {
+                section.innerHTML = `
+                    <div class="content-card hero-card">
+                        <h1 class="hero-title">${data.title}</h1>
+                        <p class="hero-subtitle">${data.subtitle}</p>
+                        ${data.type === 'intro' ? 
+                            `<div class="scroll-indicator">
+                                <span>Scroll Down</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>` : 
+                            `<button class="quiz-next-btn" style="display:inline-block;" onclick="scrollBySection(1)">Start Quiz <i class="fa-solid fa-arrow-down"></i></button>`
+                        }
+                    </div>
+                `;
+            } else {
+                section.innerHTML = `
+                    <div class="content-card">
+                        <div class="q-badge">Topic ${index} / 30</div>
+                        <h2 class="slide-title">
+                            <i class="fa-solid ${data.icon} title-icon"></i>
+                            ${data.title}
+                        </h2>
+                        <div class="explanation">
+                            ${data.answer}
+                        </div>
+                        <div class="example-box">
+                            <div class="example-title">
+                                <i class="fa-solid fa-lightbulb"></i> Real World Example
+                            </div>
+                            <div class="example-text">
+                                "${data.example}"
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            container.appendChild(section);
+        });
+
+        // 2. Build the Interactive Quiz Section at the bottom
+        const quizSectionIndex = slidesData.length;
+        const quizSection = document.createElement('section');
+        quizSection.className = 'web-section';
+        quizSection.id = `section-${quizSectionIndex}`;
+        quizSection.innerHTML = `
+            <div class="content-card" style="display:flex; flex-direction:column; justify-content:center;">
+                <div class="q-badge" id="quizProgressBadge">Question 1 / 60</div>
+                <div id="quizContentArea">
+                    <div class="quiz-question-text" id="quizQuestionText">Loading Question...</div>
+                    <div class="quiz-options" id="quizOptionsContainer">
+                        <!-- Options will be injected here -->
+                    </div>
+                    <div class="quiz-feedback" id="quizFeedback"></div>
+                    <div class="quiz-nav-row">
+                        <button class="quiz-nav-btn secondary" id="quizPrevBtn" onclick="prevQuizQuestion()" style="display:none;">
+                            <i class="fa-solid fa-arrow-left"></i> Previous
+                        </button>
+                        <button class="quiz-nav-btn" id="quizNextBtn" onclick="nextQuizQuestion()" style="display:none;">
+                            Next <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="quizResultArea" style="display:none; text-align:center;">
+                    <h2 class="slide-title" style="justify-content:center;"><i class="fa-solid fa-trophy title-icon"></i> Quiz Complete!</h2>
+                    <div class="score-board" id="finalScoreText">Your Score: 0/60</div>
+                    <p class="explanation" style="text-align:center; margin-top:20px;">You have successfully completed the Advanced Computer Science Masterclass.</p>
+
+                    <button class="quiz-nav-btn" style="margin: 30px auto 0 auto;" onclick="restartQuiz()">Play Again <i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+            </div>
+        `;
+        container.appendChild(quizSection);
+
+        // --- Intersection Observer for Scroll Animations ---
+        const totalSections = slidesData.length + 1; // +1 for the quiz section
+        const observerOptions = {
+            root: container,
+            rootMargin: '0px',
+            threshold: 0.5 
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    const index = parseInt(entry.target.id.split('-')[1]);
+                    const progress = ((index + 1) / totalSections) * 100;
+                    document.getElementById('progressBar').style.width = `${progress}%`;
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.web-section').forEach(section => {
+            observer.observe(section);
+        });
+
+        function scrollBySection(direction) {
+            const sectionHeight = window.innerHeight;
+            const currentScroll = container.scrollTop;
+            const currentIndex = Math.round(currentScroll / sectionHeight);
+            let targetIndex = currentIndex + direction;
+            if (targetIndex < 0) targetIndex = 0;
+            if (targetIndex >= totalSections) targetIndex = totalSections - 1;
+            const targetSection = document.getElementById(`section-${targetIndex}`);
+            if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // ================= QUIZ LOGIC =================
+        let currentQuizIndex = 0;
+        let userScores = new Array(quizData.length).fill(0);
+        let hasAnswered = false;
+
+        const questionTextEl = document.getElementById('quizQuestionText');
+        const optionsContainer = document.getElementById('quizOptionsContainer');
+        const feedbackEl = document.getElementById('quizFeedback');
+        const nextBtn = document.getElementById('quizNextBtn');
+        const prevBtn = document.getElementById('quizPrevBtn');
+        const progressBadge = document.getElementById('quizProgressBadge');
+
+        function loadQuizQuestion() {
+            hasAnswered = false;
+            userScores[currentQuizIndex] = 0; // Reset score for this question if revisiting
+            const qData = quizData[currentQuizIndex];
+            
+            progressBadge.innerText = `Question ${currentQuizIndex + 1} / ${quizData.length}`;
+            questionTextEl.innerText = qData.q;
+            
+            optionsContainer.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            feedbackEl.className = 'quiz-feedback';
+            nextBtn.style.display = 'none';
+            prevBtn.style.display = currentQuizIndex > 0 ? 'flex' : 'none';
+
+            qData.opts.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option';
+                btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle"></i>`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            if(currentQuizIndex === quizData.length - 1) {
+                nextBtn.innerHTML = `View Results <i class="fa-solid fa-chart-simple"></i>`;
+            } else {
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-arrow-right"></i>`;
+            }
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const qData = quizData[currentQuizIndex];
+            const allOptions = optionsContainer.children;
+
+            // Disable all options
+            for (let i = 0; i < allOptions.length; i++) {
+                allOptions[i].classList.add('disabled');
+                if (i === qData.ans) {
+                    allOptions[i].classList.add('correct');
+                    allOptions[i].querySelector('i').className = 'fa-solid fa-circle-check';
+                }
+            }
+
+            if (selectedIndex === qData.ans) {
+                userScores[currentQuizIndex] = 1;
+                feedbackEl.innerText = "Correct Answer! 🎉";
+                feedbackEl.classList.add('success');
+            } else {
+                userScores[currentQuizIndex] = 0;
+                btnElement.classList.add('wrong');
+                btnElement.querySelector('i').className = 'fa-solid fa-circle-xmark';
+                feedbackEl.innerText = `Wrong Answer. Correct answer: ${qData.opts[qData.ans]}`;
+                feedbackEl.classList.add('error');
+            }
+
+            nextBtn.style.display = 'flex';
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizData.length) {
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function prevQuizQuestion() {
+            if (currentQuizIndex > 0) {
+                currentQuizIndex--;
+                loadQuizQuestion();
+            }
+        }
+
+        function updateShareLinks() {
+            // Get current score
+            const totalScore = userScores.reduce((a, b) => a + b, 0);
+            
+            // Build dynamic text
+            let shareText;
+            if (document.getElementById('quizResultArea').style.display === 'block') {
+                shareText = `I just scored ${totalScore}/${quizData.length} in the Advanced Computer Science Masterclass Quiz! Test your knowledge now.`;
+            } else {
+                shareText = "Check out this amazing Advanced Computer Science Masterclass and Quiz!";
+            }
+            
+            const currentUrl = window.location.href;
+            document.getElementById('globalShareWhatsApp').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + currentUrl)}`;
+        }
+
+        function showQuizResult() {
+            document.getElementById('quizContentArea').style.display = 'none';
+            document.getElementById('quizProgressBadge').style.display = 'none';
+            document.getElementById('quizResultArea').style.display = 'block';
+            
+            const totalScore = userScores.reduce((a, b) => a + b, 0);
+            document.getElementById('finalScoreText').innerText = `Your Score: ${totalScore} / ${quizData.length}`;
+
+            // Update the global share links with the score
+            updateShareLinks();
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            userScores.fill(0);
+            document.getElementById('quizContentArea').style.display = 'block';
+            document.getElementById('quizProgressBadge').style.display = 'inline-block';
+            document.getElementById('quizResultArea').style.display = 'none';
+            loadQuizQuestion();
+            updateShareLinks();
+        }
+
+        // Initialize first quiz question
+        loadQuizQuestion();
+
+    </script>
+</body>
+</html>
